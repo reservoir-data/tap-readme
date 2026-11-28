@@ -94,7 +94,7 @@ class Branches(ReadMeStream):
         self,
         record: dict[str, Any],
         context: Context | None,
-    ) -> Generator[dict[str, Any] | None, None, None]:
+    ) -> Generator[dict[str, Any] | None]:
         yield {"branch": record["name"], "section": "guides"}
         yield {"branch": record["name"], "section": "reference"}
 
