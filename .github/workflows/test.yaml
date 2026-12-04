@@ -24,12 +24,6 @@ jobs:
     with:
       pre-commit: true
       lint-args: -m check
-      runtime-paths: |
-        tap_readme/**
-        tests/**
-        pyproject.toml
-        uv.lock
-        .github/workflows/**
     secrets:
       test-env: |
         TAP_README_API_KEY=${{ secrets.TAP_README_API_KEY }}

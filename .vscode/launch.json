@@ -9,7 +9,7 @@
             "type": "debugpy",
             "request": "launch",
             "cwd": "${workspaceFolder}",
-            "program": "tap_readme",
+            "program": "src/tap_readme",
             "justMyCode": false,
             "args": [
                 "--config",
