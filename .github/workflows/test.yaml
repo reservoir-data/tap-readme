@@ -1,125 +1,35 @@
 name: Test tap-readme
 
-permissions:
-  contents: read
-
 on:
   push:
     branches: [main]
   pull_request:
   merge_group:
-  workflow_dispatch:
   schedule:
-  # Run weekly on Monday at 12:00 PM UTC
   - cron: "0 12 * * 1"
+  workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  FORCE_COLOR: 1
-  # renovate: datasource=pypi depName=prek
-  PREK_VERSION: ~=0.4.12
-  # renovate: datasource=pypi depName=tox
-  TOX_VERSION: ~=4.58.0
-  # renovate: datasource=pypi depName=tox-uv
-  TOX_UV_VERSION: ~=1.36.0
-  # renovate: datasource=pypi depName=uv
-  UV_VERSION: ~=0.13.10
+permissions: {}
 
 jobs:
-  files-changed:
-    runs-on: ubuntu-24.04
-    name: Detect file changes
-    outputs:
-      runtime: ${{ steps.changes.outputs.runtime }}
-    steps:
-    - uses: actions/checkout@v7.0.1
-      with:
-        persist-credentials: false
-    - uses: dorny/paths-filter@v4.0.3
-      id: changes
-      with:
-        filters: |
-          runtime:
-            - 'tap_readme/**'
-            - 'tests/**'
-            - 'pyproject.toml'
-            - 'uv.lock'
-            - '.github/workflows/test.yaml'
-
-  build-package:
-    name: Build & verify package
-    runs-on: ubuntu-24.04
-    outputs:
-      supported-python-versions: ${{ steps.baipp.outputs.supported_python_classifiers_json_array }}
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - uses: hynek/build-and-inspect-python-package@v3.0.2
-        id: baipp
-
-  tests:
-    if: ${{ needs.files-changed.outputs.runtime == 'true' }}
-    name: Test
-    runs-on: ubuntu-24.04
-    needs: [files-changed, build-package]
-    strategy:
-      max-parallel: 2
-      matrix:
-        python-version: ${{ fromJson(needs.build-package.outputs.supported-python-versions) }}
-
-    steps:
-    - uses: actions/checkout@v7.0.1
-      with:
-        persist-credentials: false
-    - uses: astral-sh/setup-uv@v10.4.0
-      with:
-        python-version: ${{ matrix.python-version }}
-        version: ${{ env.UV_VERSION }}
-    - name: Run
-      env:
-        TAP_README_API_KEY: ${{ secrets.TAP_README_API_KEY }}
-        MATRIX_PYTHON_VERSION: ${{ matrix.python-version }}
-      run: >
-        uvx
-        --with "tox-uv${TOX_UV_VERSION}"
-        --with "tox${TOX_VERSION}"
-        tox -e "${MATRIX_PYTHON_VERSION}"
-
-  static:
-    name: Static Analysis
-    runs-on: ubuntu-24.04
-    steps:
-    - uses: actions/checkout@v7.0.1
-      with:
-        persist-credentials: false
-    - uses: astral-sh/setup-uv@v10.4.0
-      with:
-        version: ${{ env.UV_VERSION }}
-    - name: Install tools
-      run: >
-        uv tool install
-        --managed-python
-        --with "tox-uv${TOX_UV_VERSION}"
-        --with "tox${TOX_VERSION}"
-        tox
-    - name: Static Analysis
-      run: tox -m check
-
-  pre-commit:
-    name: pre-commit hooks
-    runs-on: ubuntu-24.04
-    steps:
-    - uses: actions/checkout@v7.0.1
-      with:
-        persist-credentials: false
-    - uses: astral-sh/setup-uv@v10.4.0
-      with:
-        version: ${{ env.UV_VERSION }}
-    - run: >
-        uvx
-        --with "prek${PREK_VERSION}"
-        prek run --show-diff-on-failure --all-files
+  ci:
+    uses: reservoir-data/actions/.github/workflows/test-python.yml@v0.0.1a2
+    permissions:
+      contents: read
+      pull-requests: read
+    with:
+      pre-commit: true
+      lint-args: -m check
+      runtime-paths: |
+        tap_readme/**
+        tests/**
+        pyproject.toml
+        uv.lock
+        .github/workflows/**
+    secrets:
+      test-env: |
+        TAP_README_API_KEY=${{ secrets.TAP_README_API_KEY }}
