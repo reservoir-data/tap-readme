@@ -140,7 +140,7 @@ env_list = [
 [tool.tox.env.dependencies]
 description = "check for unused, missing and transitive dependencies"
 dependency_groups = [ "dev" ]
-commands = [ [ "deptry", "." ] ]
+commands = [ [ "deptry", "src" ] ]
 labels = [ "check" ]
 [tool.tox.env.sync]
 description = "run tap with sample data"
@@ -150,7 +150,7 @@ commands = [ [ "tap-readme", { replace = "posargs", default = [ "--config=ENV" ]
 description = "type checks"
 dependency_groups = [ "testing", "typing" ]
 commands = [
-  [ "mypy", "tap_readme", "tests" ],
+  [ "mypy", "src", "tests" ],
   [ "ty", "check" ],
 ]
 labels = [ "check" ]
