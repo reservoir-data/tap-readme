@@ -30,7 +30,7 @@ class ReadMeOpenAPISource(OpenAPISchema[StreamKey]):
 
     @override
     def get_unresolved_schema(self, key: StreamKey) -> dict[str, Any]:
-        return get_in(  # type: ignore[no-any-return,no-untyped-call]
+        return get_in(  # mypy: ignore[no-any-return,no-untyped-call]
             [
                 "paths",
                 key.path,
